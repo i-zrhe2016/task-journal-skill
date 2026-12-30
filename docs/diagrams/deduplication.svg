@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="336" viewBox="0 0 1000 336" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">同一任务如何避免重复写入？</title>
+  <desc id="desc">校验通过后，脚本在目录锁内跨日期查找任务 ID。新 ID 写入当天文件，同 ID 且正文一致时返回原路径，正文不同则报错并保留原文。</desc>
+  <rect width="1000" height="336" rx="18" fill="#f4f7fa"/>
+  <g font-family="Arial, Helvetica, 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+    <path d="M38 26H63Q68 26 68 31V63H38Q33 63 33 58V31Q33 26 38 26Z M42 26V63 M49 38H61 M49 46H58" fill="none" stroke="#265ad8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="88" y="55" font-size="30" fill="#102539" font-weight="700" text-anchor="start">同一任务如何避免重复写入？</text>
+    <text x="968" y="52" font-size="18" fill="#506377" font-weight="600" text-anchor="end" letter-spacing="1.6">03   /   TASK ID</text>
+    <rect x="225" y="90" width="550" height="60" rx="12" fill="#ffffff" stroke="#cddae5"/>
+    <text x="500" y="128" font-size="22" fill="#102539" font-weight="700" text-anchor="middle">锁定日志目录后，按任务 ID 查询历史记录</text>
+    <path d="M500 150V182 M179 182H821 M179 182V204 M500 182V204 M821 182V204" fill="none" stroke="#506377" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="translate(179 210) rotate(90)" d="M-10 -6L0 0L-10 6Z" fill="#506377"/>
+    <rect x="32" y="215" width="294" height="98" rx="12" fill="#d9f5eb" stroke="none"/>
+    <text x="179" y="252" font-size="21" fill="#007660" font-weight="700" text-anchor="middle">没有相同 ID</text>
+    <text x="179" y="288" font-size="19" fill="#102539" font-weight="400" text-anchor="middle">写入当天的日志文件</text>
+    <path transform="translate(500 210) rotate(90)" d="M-10 -6L0 0L-10 6Z" fill="#506377"/>
+    <rect x="353" y="215" width="294" height="98" rx="12" fill="#e5eefe" stroke="none"/>
+    <text x="500" y="252" font-size="21" fill="#265ad8" font-weight="700" text-anchor="middle">同 ID，正文一致</text>
+    <text x="500" y="288" font-size="19" fill="#102539" font-weight="400" text-anchor="middle">不重复写入，返回原路径</text>
+    <path transform="translate(821 210) rotate(90)" d="M-10 -6L0 0L-10 6Z" fill="#506377"/>
+    <rect x="674" y="215" width="294" height="98" rx="12" fill="#ffe7e9" stroke="none"/>
+    <text x="821" y="252" font-size="21" fill="#b22c42" font-weight="700" text-anchor="middle">同 ID，正文不同</text>
+    <text x="821" y="288" font-size="19" fill="#102539" font-weight="400" text-anchor="middle">保留原文并报告冲突</text>
+  </g>
+</svg>

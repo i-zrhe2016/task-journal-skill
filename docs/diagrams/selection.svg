@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="384" viewBox="0 0 1000 384" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">哪些问题值得自动归档？</title>
+  <desc id="desc">只有主任务已结束且允许写入时才筛选。证据影响了判断，并且能给出下次可操作的检查或避坑方法，才归档为案例。</desc>
+  <rect width="1000" height="384" rx="18" fill="#f4f7fa"/>
+  <g font-family="Arial, Helvetica, 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+    <path d="M38 26H63Q68 26 68 31V63H38Q33 63 33 58V31Q33 26 38 26Z M42 26V63 M49 38H61 M49 46H58" fill="none" stroke="#265ad8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="88" y="55" font-size="30" fill="#102539" font-weight="700" text-anchor="start">哪些问题值得自动归档？</text>
+    <text x="968" y="52" font-size="18" fill="#506377" font-weight="600" text-anchor="end" letter-spacing="1.6">02   /   SELECTION</text>
+    <text x="32" y="101" font-size="21" fill="#506377" font-weight="400" text-anchor="start">主任务已结束且允许写日志时，Agent 依次检查两个条件。</text>
+    <rect x="32" y="128" width="552" height="96" rx="12" fill="#ffffff" stroke="#cddae5"/>
+    <circle cx="66" cy="161" r="16" fill="#265ad8"/>
+    <text x="66" y="168" font-size="19" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+    <text x="96" y="169" font-size="22" fill="#102539" font-weight="700" text-anchor="start">证据是否影响了诊断或方案选择？</text>
+    <text x="96" y="203" font-size="19" fill="#506377" font-weight="400" text-anchor="start">缓存里已有空列表，查询却仍然回源。</text>
+    <path d="M584 176H636" fill="none" stroke="#506377" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="658" y="183" font-size="19" fill="#506377" font-weight="600" text-anchor="middle">否</text>
+    <rect x="32" y="263" width="552" height="96" rx="12" fill="#ffffff" stroke="#cddae5"/>
+    <circle cx="66" cy="296" r="16" fill="#265ad8"/>
+    <text x="66" y="303" font-size="19" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+    <text x="96" y="304" font-size="22" fill="#102539" font-weight="700" text-anchor="start">能说清下次先查什么或如何避免吗？</text>
+    <text x="96" y="338" font-size="19" fill="#506377" font-weight="400" text-anchor="start">分别测试缺失的键和已缓存的空列表。</text>
+    <path d="M584 311H636" fill="none" stroke="#506377" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="658" y="318" font-size="19" fill="#506377" font-weight="600" text-anchor="middle">否</text>
+    <path d="M678 176H703V311H678 M703 243H742" fill="none" stroke="#506377" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="translate(751 243) rotate(0)" d="M-10 -6L0 0L-10 6Z" fill="#506377"/>
+    <rect x="755" y="197" width="213" height="92" rx="12" fill="#e4eaf0" stroke="none"/>
+    <text x="861" y="236" font-size="22" fill="#102539" font-weight="700" text-anchor="middle">跳过自动归档</text>
+    <text x="861" y="268" font-size="18" fill="#506377" font-weight="400" text-anchor="middle">缺少证据或复用方法</text>
+    <path d="M66 224V249" fill="none" stroke="#265ad8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="translate(66 259) rotate(90)" d="M-10 -6L0 0L-10 6Z" fill="#265ad8"/>
+    <text x="83" y="251" font-size="18" fill="#265ad8" font-weight="600" text-anchor="start">是</text>
+    <rect x="755" y="309" width="213" height="50" rx="10" fill="#d6f4e9" stroke="none"/>
+    <text x="861" y="341" font-size="21" fill="#007660" font-weight="700" text-anchor="middle">写入案例</text>
+    <path d="M584 340H636 M678 340H741" fill="none" stroke="#007660" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="658" y="347" font-size="19" fill="#007660" font-weight="600" text-anchor="middle">是</text>
+    <path transform="translate(751 340) rotate(0)" d="M-10 -6L0 0L-10 6Z" fill="#007660"/>
+  </g>
+</svg>

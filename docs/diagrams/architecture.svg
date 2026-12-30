@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="442" viewBox="0 0 1000 442" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">Task Journal 整体架构</title>
+  <desc id="desc">用户直接调用或通过项目规则启用。主 Agent 在任务结束时筛选并脱敏，journal.py 在本地校验、去重并写入每日 Markdown 日志。</desc>
+  <rect width="1000" height="442" rx="18" fill="#102539"/>
+  <g font-family="Arial, Helvetica, 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+    <path d="M38 26H63Q68 26 68 31V63H38Q33 63 33 58V31Q33 26 38 26Z M42 26V63 M49 38H61 M49 46H58" fill="none" stroke="#61e5bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="88" y="55" font-size="30" fill="#ffffff" font-weight="700" text-anchor="start">Task Journal 整体架构</text>
+    <text x="968" y="52" font-size="18" fill="#b8ccdc" font-weight="600" text-anchor="end" letter-spacing="1.6">01   /   TASK JOURNAL</text>
+    <text x="32" y="113" font-size="22" fill="#ffffff" font-weight="700" text-anchor="start">调用方式</text>
+    <text x="345" y="113" font-size="22" fill="#ffffff" font-weight="700" text-anchor="start">主 Agent</text>
+    <text x="680" y="113" font-size="22" fill="#ffffff" font-weight="700" text-anchor="start">本地写入</text>
+    <rect x="32" y="134" width="250" height="90" rx="12" fill="#17354d" stroke="#395971"/>
+    <text x="53" y="170" font-size="22" fill="#94c6ff" font-weight="700" text-anchor="start">单次调用</text>
+    <text x="53" y="202" font-size="19" fill="#ffffff" font-weight="400" text-anchor="start">用户指定当前任务</text>
+    <rect x="32" y="244" width="250" height="90" rx="12" fill="#17354d" stroke="#395971"/>
+    <text x="53" y="280" font-size="22" fill="#94c6ff" font-weight="700" text-anchor="start">项目自动归档</text>
+    <text x="53" y="312" font-size="19" fill="#ffffff" font-weight="400" text-anchor="start">读取 AGENTS.md 规则</text>
+    <path d="M282 179H310V289H282 M310 234H331" fill="none" stroke="#61e5bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="translate(341 234) rotate(0)" d="M-10 -6L0 0L-10 6Z" fill="#61e5bf"/>
+    <rect x="345" y="134" width="272" height="200" rx="12" fill="#17354d" stroke="#395971"/>
+    <text x="367" y="173" font-size="23" fill="#61e5bf" font-weight="700" text-anchor="start">最终回复前判断</text>
+    <circle cx="376" cy="210" r="4" fill="#61e5bf"/>
+    <text x="392" y="217" font-size="19" fill="#ffffff" font-weight="400" text-anchor="start">核对任务状态与权限</text>
+    <circle cx="376" cy="251" r="4" fill="#61e5bf"/>
+    <text x="392" y="258" font-size="19" fill="#ffffff" font-weight="400" text-anchor="start">筛选可复用的经验</text>
+    <circle cx="376" cy="292" r="4" fill="#61e5bf"/>
+    <text x="392" y="299" font-size="19" fill="#ffffff" font-weight="400" text-anchor="start">合并重试记录并脱敏</text>
+    <path d="M618 234H666" fill="none" stroke="#61e5bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="translate(676 234) rotate(0)" d="M-10 -6L0 0L-10 6Z" fill="#61e5bf"/>
+    <rect x="680" y="134" width="288" height="200" rx="12" fill="#e3f8f2" stroke="none"/>
+    <text x="703" y="173" font-size="24" fill="#007660" font-weight="700" text-anchor="start" font-family="Consolas, monospace">journal.py</text>
+    <text x="703" y="214" font-size="19" fill="#102539" font-weight="400" text-anchor="start">校验字段，检查常见凭证</text>
+    <text x="703" y="248" font-size="19" fill="#102539" font-weight="400" text-anchor="start">按任务 ID 跨日期查重</text>
+    <path d="M703 267H945" fill="none" stroke="#aacfc6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="703" y="308" font-size="19" fill="#007660" font-weight="700" text-anchor="start">写入每日 Markdown 日志</text>
+    <rect x="32" y="362" width="936" height="53" rx="10" fill="#0b1e2e" stroke="#395971"/>
+    <text x="53" y="396" font-size="21" fill="#61e5bf" font-weight="600" text-anchor="start" font-family="Consolas, monospace">docs/journal/YYYY-MM-DD.md</text>
+    <text x="944" y="396" font-size="20" fill="#b8ccdc" font-weight="500" text-anchor="end">同一任务只记一条，日志保存在项目本地</text>
+  </g>
+</svg>
