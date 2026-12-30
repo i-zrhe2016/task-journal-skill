@@ -17,6 +17,8 @@ journal = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(journal)
 TASK = dict(id="issue-1", title="修复缓存", status="completed",
             changes="保留有效的空值", verification="单测通过 3 项")
+CASE = dict(TASK, problem="空列表命中后依然回源", evidence="预填空列表，读两次回源两次",
+            decision="真假值判断混淆空列表和缺失键", lesson="分别测试缺失键和空结果")
 NOW = datetime(2026, 8, 1, 23, 59, tzinfo=timezone(timedelta(hours=8)))
 
 
@@ -31,6 +33,40 @@ class JournalTests(unittest.TestCase):
         return subprocess.run([sys.executable, str(SCRIPT), "--project", str(self.root), *args],
                               input=json.dumps(data), capture_output=True, encoding="utf-8",
                               env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+
+    def test_case(self):
+        for expected in ("written", "duplicate"):
+            result = self.cli(CASE, "--case")
+            self.assertTrue(result.stdout.startswith(expected), result.stderr)
+        path, = self.logs.glob("*.md")
+        content = path.read_text(encoding="utf-8")
+        self.assertEqual(content.count("【案例】修复缓存"), 1)
+        positions = [content.index(CASE[k]) for k in
+                     ("problem", "evidence", "decision", "changes", "verification", "lesson")]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("conflict", self.cli(CASE).stderr)
+
+    def test_case_requires_context(self):
+        for key in ("problem", "evidence", "decision", "lesson"):
+            entry = CASE.copy()
+            del entry[key]
+            self.assertIn("case requires", self.cli(entry, "--case").stderr)
+        self.assertFalse(self.logs.exists())
+
+    def test_failed_case(self):
+        entry = dict(CASE, status="failed", verification="仍然超时，根因待查")
+        self.assertNotEqual(self.cli(entry, "--case").returncode, 0)
+        result = self.cli(dict(entry, remaining="检查回源耗时"), "--case")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        path, = self.logs.glob("*.md")
+        self.assertIn("检查回源耗时", path.read_text(encoding="utf-8"))
+
+    def test_legacy_rule(self):
+        path = self.root / "AGENTS.md"
+        original = journal.LEGACY_RULE.encode("utf-8")
+        path.write_bytes(original)
+        self.assertIn("already-enabled", self.cli(None, "--enable-project").stdout)
+        self.assertEqual(path.read_bytes(), original)
 
     def test_retry_after_midnight(self):
         _, path = journal.record(self.root, TASK.copy(), NOW)
@@ -88,6 +124,7 @@ class JournalTests(unittest.TestCase):
             self.assertIn(expected, res.stdout, res.stderr)
         self.assertTrue(path.read_bytes().startswith(b"old\r\ntext"))
         self.assertEqual(path.read_bytes().count(b"$task-journal"), 1)
+        self.assertIn("可复用", path.read_text(encoding="utf-8"))
         self.assertFalse(self.logs.exists())
 
     def test_concurrent(self):

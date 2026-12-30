@@ -1,4 +1,4 @@
 interface:
   display_name: "Task Journal · 工程任务记录"
-  short_description: "每个工程任务结束时，记录关键变更、决策依据、踩坑经验与验证结果"
-  default_prompt: "使用 $task-journal 将本次工程任务的关键操作和验证证据归档到项目日志。"
+  short_description: "筛选值得复用的工程问题，记录排查证据、技术取舍和验证结果"
+  default_prompt: "使用 $task-journal 判断本次工程任务是否值得归档，若值得，记录关键证据、决策和可复用经验。"

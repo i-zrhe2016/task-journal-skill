@@ -16,6 +16,9 @@ LABELS = {
     "problem": "遇到的问题", "solution": "解决办法", "verification": "验证",
     "evidence": "证据", "lesson": "经验", "remaining": "遗留事项",
 }
+CASE_FIELDS = {"problem", "evidence", "decision", "lesson"}
+CASE_ORDER = ("background", "problem", "evidence", "decision", "changes", "solution",
+              "verification", "lesson", "remaining")
 STATES = {"completed": "已完成", "failed": "失败", "cancelled": "已终止"}
 REQUIRED = {"id", "title", "status", "changes", "verification"}
 SENSITIVE = re.compile(
@@ -25,7 +28,7 @@ SENSITIVE = re.compile(
     r"""["']?\s*(?:[:=：]|\s)\s*\S""", re.I)
 START = "<!-- task-journal:begin -->"
 END = "<!-- task-journal:end -->"
-RULE = f"""{START}
+LEGACY_RULE = f"""{START}
 ## Task Journal
 
 在主工程任务已完成、明确失败或明确终止时，最终回复前使用 $task-journal 归档一次。
@@ -33,6 +36,7 @@ RULE = f"""{START}
 遵守只读和文件范围限制。未安装该技能时提示缺失。不要自动提交或推送日志。
 {END}
 """
+RULE = LEGACY_RULE.replace("归档一次。", "判断一次，仅归档有证据且可复用的工程问题。")
 
 
 def checked(entry):
@@ -114,7 +118,7 @@ def enable(root):
     with lock(root):
         old = previous(path)
         text = old.decode("utf-8")
-        if RULE.strip() in text:
+        if RULE.strip() in text or LEGACY_RULE.strip() in text:
             return "already-enabled", path
         if START in text or END in text or "$task-journal" in text:
             raise ValueError("existing task-journal rule; review manually")
@@ -122,11 +126,16 @@ def enable(root):
     return "enabled", path
 
 
-def record(root, entry, now):
+def record(root, entry, now, *, case=False):
     checked(entry)
+    if case and not CASE_FIELDS <= entry.keys():
+        raise ValueError("case requires problem, evidence, decision and lesson")
     marker = "<!-- task-journal " + entry["id"] + " -->"
     body = entry["title"] + " · " + STATES[entry["status"]] + "\n\n"
-    body += "".join(f"- **{label}**　{entry[key]}\n" for key, label in LABELS.items() if key in entry)
+    if case:
+        body = "【案例】" + body
+    fields = CASE_ORDER if case else LABELS
+    body += "".join(f"- **{LABELS[key]}**　{entry[key]}\n" for key in fields if key in entry)
     folder = root
     for part in ("docs", "journal"):
         folder = safe(folder / part)
@@ -150,7 +159,9 @@ def record(root, entry, now):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, required=True, help="existing project root")
-    parser.add_argument("--enable-project", action="store_true", help="append the opt-in AGENTS.md rule")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--case", action="store_true", help="require evidence and a reusable lesson")
+    mode.add_argument("--enable-project", action="store_true", help="append the opt-in AGENTS.md rule")
     args = parser.parse_args()
     try:
         root = args.project.resolve(strict=True)
@@ -160,7 +171,7 @@ def main():
             result, path = enable(root)
         else:
             data = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
-            result, path = record(root, data, datetime.now().astimezone())
+            result, path = record(root, data, datetime.now().astimezone(), case=args.case)
         print(result, path.relative_to(root).as_posix())
     except (OSError, ValueError) as exc:
         print("task-journal:", exc, file=sys.stderr)
