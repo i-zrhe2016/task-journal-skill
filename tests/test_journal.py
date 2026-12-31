@@ -63,10 +63,127 @@ class JournalTests(unittest.TestCase):
 
     def test_legacy_rule(self):
         path = self.root / "AGENTS.md"
-        original = journal.LEGACY_RULE.encode("utf-8")
-        path.write_bytes(original)
+        for rule in (journal.LEGACY_RULE, journal.PREVIOUS_RULE):
+            path.write_bytes(("start\r\n" + rule.replace("\n", "\r\n") + "end").encode())
+            self.assertIn("updated", self.cli(None, "--enable-project").stdout)
+            self.assertEqual(path.read_bytes(), ("start\r\n" + journal.RULE.replace("\n", "\r\n") + "end").encode())
+            self.assertIn("already-enabled", self.cli(None, "--enable-project").stdout)
+        custom = journal.PREVIOUS_RULE.replace("不要", "严禁")
+        path.write_text(custom, encoding="utf-8")
+        self.assertNotEqual(self.cli(None, "--enable-project").returncode, 0)
+        self.assertEqual(path.read_text(encoding="utf-8"), custom)
+
+    def test_readme(self):
+        path = self.root / "README.md"
+        path.write_bytes(b"# Existing\r\n\r\n")
+        journal.record(self.root, TASK.copy(), NOW)
+        path.write_bytes(path.read_bytes() + b"\r\n## Footer\r\n")
+        journal.record(self.root, dict(CASE, id="two", title="[cache](url)"), NOW, case=True)
+        journal.record(self.root, dict(TASK, id="three"), NOW + timedelta(days=1))
+        data = path.read_bytes()
+        self.assertTrue(data.startswith(b"# Existing\r\n\r\n"))
+        self.assertTrue(data.endswith(b"\r\n\r\n## Footer\r\n"))
+        text = data.decode()
+        self.assertEqual(text.count("## 工程日志"), 1)
+        self.assertEqual(text.count("(docs/journal/2026-08-01.md)"), 1)
+        self.assertIn(r"【案例】\[cache\](url)、修复缓存", text)
+        self.assertLess(text.index("2026-08-02"), text.index("2026-08-01"))
+        journal.record(self.root, TASK.copy(), NOW)
+        self.assertEqual(path.read_bytes(), data)
+
+    def test_index_errors_before_writing(self):
+        path = self.root / "README.md"
+        for text in (journal.INDEX_START, journal.INDEX_END + journal.INDEX_START,
+                     journal.INDEX_START * 2 + journal.INDEX_END):
+            path.write_text(text, encoding="utf-8")
+            self.assertNotEqual(self.cli().returncode, 0)
+            self.assertEqual(path.read_text(encoding="utf-8"), text)
+            self.assertFalse(list(self.logs.glob("*.md")))
+        path.unlink()
+        try:
+            path.symlink_to(self.root / "other")
+        except OSError:
+            self.skipTest("symlinks unavailable")
+        self.assertNotEqual(self.cli().returncode, 0)
+        self.assertFalse((self.root / "other").exists())
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.root, encoding="utf-8").strip()
+
+    def init_repo(self):
+        self.git("init", "-q")
+        self.git("config", "user.name", "Journal Test")
+        self.git("config", "user.email", "journal@example.invalid")
+        self.git("config", "commit.gpgsign", "false")
+        readme = self.root / "README.md"
+        readme.write_bytes(b"# Project\n")
+        self.git("add", "README.md")
+        self.git("commit", "-qm", "initial")
+        return readme
+
+    def test_git_archive(self):
+        readme = self.init_repo()
+        code = self.root / "app.py"
+        code.write_bytes(b"staged")
+        self.git("add", "app.py")
+        code.write_bytes(b"unstaged")
+        for expected in ("written", "duplicate"):
+            result = self.cli(CASE, "--case")
+            self.assertIn(expected, result.stdout, result.stderr)
+            self.assertEqual(self.git("rev-list", "--count", "HEAD"), "2")
+            self.assertEqual(self.git("show", ":app.py"), "staged")
+            self.assertEqual(code.read_bytes(), b"unstaged")
+        log, = self.logs.glob("*.md")
+        self.assertEqual(self.git("show", "--pretty=", "--name-only", "HEAD").splitlines(),
+                         ["README.md", log.relative_to(self.root).as_posix()])
+        self.assertIn(log.name, readme.read_text(encoding="utf-8"))
+        self.assertIn("written", self.cli(dict(TASK, id="second")).stdout)
+        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "3")
+        self.assertEqual(self.git("status", "--porcelain"), "AM app.py")
+
+    def test_git_dirty_or_ignored(self):
+        path = self.init_repo()
+        path.write_bytes(b"manual change")
+        self.assertNotEqual(self.cli().returncode, 0)
+        self.assertEqual(path.read_bytes(), b"manual change")
+        path.write_bytes(b"# Project\n")
+        (self.root / ".gitignore").write_bytes(b"docs/journal/\n")
+        self.assertNotEqual(self.cli().returncode, 0)
+        self.assertFalse(list(self.logs.glob("*.md")))
+        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "1")
+        self.assertIn("written", self.cli(TASK, "--no-commit").stdout)
+        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "1")
+        self.assertIn("修复缓存", path.read_text(encoding="utf-8"))
+
+    def test_git_index_recovery(self):
+        readme = self.init_repo()
+        journal.record(self.root, TASK.copy(), NOW, commit=False)
+        readme.write_bytes(b"# Project\n")
+        self.git("add", "docs")
+        self.git("commit", "-qm", "historical entry")
+        (self.root / ".gitignore").write_bytes(b"docs/journal/2020-01-01.md\n")
+        (self.logs / "2020-01-01.md").write_bytes(b"### 10:30 +0800 private")
+        self.assertIn("duplicate", self.cli().stdout)
+        self.assertEqual(self.git("show", "--pretty=", "--name-only", "HEAD"), "README.md")
+        self.assertIn("2026-08-01", self.git("show", "HEAD:README.md"))
+        self.assertNotIn("2020-01-01", self.git("show", "HEAD:README.md"))
+
+    def test_git_enable(self):
+        self.init_repo()
+        self.assertIn("enabled", self.cli(None, "--enable-project").stdout)
         self.assertIn("already-enabled", self.cli(None, "--enable-project").stdout)
-        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "2")
+        self.assertEqual(self.git("show", "--pretty=", "--name-only", "HEAD"), "AGENTS.md")
+
+    def test_git_rejected_commit(self):
+        self.init_repo()
+        self.git("config", "user.name", "")
+        result = self.cli()
+        self.assertIn("files saved, not committed", result.stderr)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(len(list(self.logs.glob("*.md"))), 1)
+        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "1")
+        self.assertNotEqual(self.cli().returncode, 0)
 
     def test_retry_after_midnight(self):
         _, path = journal.record(self.root, TASK.copy(), NOW)
@@ -88,7 +205,7 @@ class JournalTests(unittest.TestCase):
         file = self.logs / "2026-08-01.md"
         file.write_bytes(b"custom\r\ncontent")
         journal.record(self.root, TASK.copy(), NOW)
-        self.assertTrue(file.read_bytes().startswith(b"custom\r\ncontent\n\n"))
+        self.assertTrue(file.read_bytes().startswith(b"custom\r\ncontent\r\n\r\n"))
 
     def test_nonterminal(self):
         for status in ("waiting", "in_progress", "paused", "unknown"):
